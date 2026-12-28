@@ -1,0 +1,435 @@
+/* City catalogue. Iran rows: en|fa|lat|lon|province. World rows: en|fa|lat|lon|flags (c=capital, m=megacity) */
+(function(){
+const PROVINCES = {
+THR:['Tehran','تهران'],ALB:['Alborz','البرز'],ISF:['Isfahan','اصفهان'],KHR:['Razavi Khorasan','خراسان رضوی'],EAZ:['East Azerbaijan','آذربایجان شرقی'],WAZ:['West Azerbaijan','آذربایجان غربی'],ARD:['Ardabil','اردبیل'],FRS:['Fars','فارس'],KHZ:['Khuzestan','خوزستان'],QOM:['Qom','قم'],GIL:['Gilan','گیلان'],MZN:['Mazandaran','مازندران'],GOL:['Golestan','گلستان'],HRM:['Hormozgan','هرمزگان'],YZD:['Yazd','یزد'],KRM:['Kerman','کرمان'],MKZ:['Markazi','مرکزی'],HMD:['Hamadan','همدان'],KRD:['Kurdistan','کردستان'],KSH:['Kermanshah','کرمانشاه'],LOR:['Lorestan','لرستان'],ILM:['Ilam','ایلام'],ZNJ:['Zanjan','زنجان'],QZV:['Qazvin','قزوین'],SMN:['Semnan','سمنان'],SBL:['Sistan and Baluchestan','سیستان و بلوچستان'],NKH:['North Khorasan','خراسان شمالی'],SKH:['South Khorasan','خراسان جنوبی'],BSH:['Bushehr','بوشهر'],CHB:['Chaharmahal and Bakhtiari','چهارمحال و بختیاری'],KBA:['Kohgiluyeh and Boyer-Ahmad','کهگیلویه و بویراحمد']};
+const IRAN = `Tehran|تهران|35.689|51.389|THR
+Shahriar|شهریار|35.660|51.059|THR
+Eslamshahr|اسلامشهر|35.553|51.235|THR
+Varamin|ورامین|35.324|51.646|THR
+Karaj|کرج|35.840|50.939|ALB
+Isfahan|اصفهان|32.654|51.668|ISF
+Kashan|کاشان|33.985|51.410|ISF
+Najafabad|نجف‌آباد|32.634|51.366|ISF
+Mashhad|مشهد|36.297|59.606|KHR
+Neyshabur|نیشابور|36.213|58.796|KHR
+Sabzevar|سبزوار|36.213|57.682|KHR
+Tabriz|تبریز|38.080|46.292|EAZ
+Maragheh|مراغه|37.389|46.237|EAZ
+Urmia|ارومیه|37.553|45.076|WAZ
+Khoy|خوی|38.550|44.952|WAZ
+Ardabil|اردبیل|38.250|48.297|ARD
+Shiraz|شیراز|29.592|52.584|FRS
+Marvdasht|مرودشت|29.874|52.803|FRS
+Ahvaz|اهواز|31.318|48.671|KHZ
+Abadan|آبادان|30.339|48.304|KHZ
+Dezful|دزفول|32.383|48.402|KHZ
+Khorramshahr|خرمشهر|30.440|48.180|KHZ
+Mahshahr|ماهشهر|30.559|49.198|KHZ
+Qom|قم|34.640|50.876|QOM
+Rasht|رشت|37.281|49.583|GIL
+Bandar Anzali|بندر انزلی|37.472|49.458|GIL
+Sari|ساری|36.563|53.060|MZN
+Babol|بابل|36.551|52.679|MZN
+Amol|آمل|36.470|52.351|MZN
+Gorgan|گرگان|36.842|54.435|GOL
+Bandar Abbas|بندرعباس|27.183|56.267|HRM
+Kish|کیش|26.558|53.980|HRM
+Yazd|یزد|31.897|54.357|YZD
+Kerman|کرمان|30.283|57.079|KRM
+Sirjan|سیرجان|29.452|55.681|KRM
+Rafsanjan|رفسنجان|30.407|55.994|KRM
+Arak|اراک|34.092|49.689|MKZ
+Saveh|ساوه|35.021|50.357|MKZ
+Hamadan|همدان|34.798|48.515|HMD
+Sanandaj|سنندج|35.312|46.996|KRD
+Kermanshah|کرمانشاه|34.314|47.065|KSH
+Khorramabad|خرم‌آباد|33.488|48.356|LOR
+Borujerd|بروجرد|33.897|48.751|LOR
+Ilam|ایلام|33.637|46.423|ILM
+Zanjan|زنجان|36.674|48.485|ZNJ
+Qazvin|قزوین|36.269|50.004|QZV
+Semnan|سمنان|35.573|53.397|SMN
+Shahroud|شاهرود|36.418|54.976|SMN
+Zahedan|زاهدان|29.496|60.863|SBL
+Zabol|زابل|31.029|61.501|SBL
+Chabahar|چابهار|25.292|60.643|SBL
+Bojnord|بجنورد|37.475|57.329|NKH
+Birjand|بیرجند|32.866|59.221|SKH
+Bushehr|بوشهر|28.922|50.820|BSH
+Shahrekord|شهرکرد|32.326|50.865|CHB
+Yasuj|یاسوج|30.668|51.588|KBA`;
+/* Country blocks: CODE,region then rows */
+const WORLD = `GB,eu
+London|لندن|51.507|-0.128|cm
+Manchester|منچستر|53.481|-2.243|
+Birmingham|بیرمنگام|52.486|-1.890|
+Glasgow|گلاسگو|55.864|-4.252|
+Edinburgh|ادینبرو|55.953|-3.188|
+FR,eu
+Paris|پاریس|48.857|2.352|cm
+Marseille|مارسی|43.296|5.370|
+Lyon|لیون|45.764|4.836|
+Toulouse|تولوز|43.605|1.444|
+DE,eu
+Berlin|برلین|52.520|13.405|c
+Hamburg|هامبورگ|53.551|9.994|
+Munich|مونیخ|48.135|11.582|
+Cologne|کلن|50.938|6.960|
+Frankfurt|فرانکفورت|50.111|8.682|
+IT,eu
+Rome|رم|41.903|12.496|c
+Milan|میلان|45.464|9.190|
+Naples|ناپل|40.852|14.268|
+Turin|تورین|45.070|7.687|
+ES,eu
+Madrid|مادرید|40.417|-3.704|cm
+Barcelona|بارسلونا|41.387|2.169|
+Valencia|والنسیا|39.470|-0.376|
+Seville|سویل|37.389|-5.985|
+PT,eu
+Lisbon|لیسبون|38.722|-9.139|c
+Porto|پورتو|41.158|-8.629|
+NL,eu
+Amsterdam|آمستردام|52.368|4.904|c
+Rotterdam|روتردام|51.924|4.478|
+BE,eu
+Brussels|بروکسل|50.850|4.352|c
+CH,eu
+Bern|برن|46.948|7.447|c
+Zurich|زوریخ|47.377|8.542|
+Geneva|ژنو|46.204|6.143|
+AT,eu
+Vienna|وین|48.208|16.374|c
+SE,eu
+Stockholm|استکهلم|59.329|18.069|c
+Gothenburg|گوتنبرگ|57.709|11.975|
+NO,eu
+Oslo|اسلو|59.914|10.752|c
+DK,eu
+Copenhagen|کپنهاگ|55.676|12.568|c
+FI,eu
+Helsinki|هلسینکی|60.170|24.938|c
+IS,eu
+Reykjavik|ریکیاویک|64.147|-21.943|c
+IE,eu
+Dublin|دوبلین|53.350|-6.260|c
+PL,eu
+Warsaw|ورشو|52.230|21.012|c
+Krakow|کراکوف|50.065|19.945|
+CZ,eu
+Prague|پراگ|50.076|14.437|c
+HU,eu
+Budapest|بوداپست|47.498|19.040|c
+RO,eu
+Bucharest|بخارست|44.427|26.102|c
+BG,eu
+Sofia|صوفیه|42.698|23.322|c
+GR,eu
+Athens|آتن|37.984|23.728|c
+Thessaloniki|تسالونیکی|40.640|22.944|
+RS,eu
+Belgrade|بلگراد|44.787|20.449|c
+HR,eu
+Zagreb|زاگرب|45.815|15.982|c
+BA,eu
+Sarajevo|سارایوو|43.856|18.413|c
+MK,eu
+Skopje|اسکوپیه|41.998|21.425|c
+AL,eu
+Tirana|تیرانا|41.328|19.819|c
+UA,eu
+Kyiv|کی‌یف|50.450|30.523|c
+Kharkiv|خارکیف|49.994|36.230|
+BY,eu
+Minsk|مینسک|53.900|27.567|c
+LT,eu
+Vilnius|ویلنیوس|54.687|25.280|c
+LV,eu
+Riga|ریگا|56.950|24.105|c
+EE,eu
+Tallinn|تالین|59.437|24.754|c
+RU,eu
+Moscow|مسکو|55.756|37.617|cm
+Saint Petersburg|سن پترزبورگ|59.934|30.335|m
+Kazan|کازان|55.796|49.106|
+Novosibirsk|نووسیبیرسک|55.008|82.936|
+Yekaterinburg|یکاترینبورگ|56.839|60.606|
+TR,me
+Istanbul|استانبول|41.008|28.978|m
+Ankara|آنکارا|39.934|32.860|c
+Izmir|ازمیر|38.424|27.143|
+Antalya|آنتالیا|36.897|30.713|
+Bursa|بورسا|40.189|29.061|
+AE,me
+Dubai|دبی|25.205|55.271|
+Abu Dhabi|ابوظبی|24.454|54.377|c
+Sharjah|شارجه|25.346|55.421|
+SA,me
+Riyadh|ریاض|24.714|46.675|cm
+Jeddah|جده|21.485|39.193|
+Mecca|مکه|21.389|39.858|
+Medina|مدینه|24.524|39.570|
+Dammam|دمام|26.421|50.089|
+QA,me
+Doha|دوحه|25.285|51.531|c
+KW,me
+Kuwait City|کویت|29.376|47.977|c
+BH,me
+Manama|منامه|26.228|50.586|c
+OM,me
+Muscat|مسقط|23.588|58.383|c
+IQ,me
+Baghdad|بغداد|33.315|44.366|cm
+Basra|بصره|30.508|47.784|
+Erbil|اربیل|36.191|44.009|
+Mosul|موصل|36.340|43.130|
+Najaf|نجف|32.000|44.335|
+Karbala|کربلا|32.616|44.025|
+SY,me
+Damascus|دمشق|33.514|36.277|c
+Aleppo|حلب|36.202|37.134|
+LB,me
+Beirut|بیروت|33.894|35.502|c
+JO,me
+Amman|امان|31.945|35.928|c
+IL,me
+Jerusalem|اورشلیم|31.768|35.214|
+PS,me
+Gaza|غزه|31.502|34.467|
+YE,me
+Sanaa|صنعا|15.369|44.191|c
+AM,me
+Yerevan|ایروان|40.179|44.499|c
+AZ,me
+Baku|باکو|40.409|49.867|c
+GE,me
+Tbilisi|تفلیس|41.715|44.827|c
+AF,as
+Kabul|کابل|34.555|69.207|c
+Herat|هرات|34.353|62.204|
+Mazar-i-Sharif|مزار شریف|36.709|67.111|
+PK,as
+Karachi|کراچی|24.861|67.001|m
+Lahore|لاهور|31.520|74.359|m
+Islamabad|اسلام‌آباد|33.684|73.048|c
+Peshawar|پیشاور|34.015|71.525|
+IN,as
+Delhi|دهلی|28.704|77.103|cm
+Mumbai|بمبئی|19.076|72.878|m
+Kolkata|کلکته|22.573|88.364|m
+Bengaluru|بنگلور|12.972|77.595|m
+Chennai|چنای|13.083|80.271|m
+Hyderabad|حیدرآباد|17.385|78.487|m
+Ahmedabad|احمدآباد|23.023|72.571|
+Pune|پونه|18.520|73.857|
+Jaipur|جیپور|26.912|75.787|
+Lucknow|لکهنو|26.847|80.946|
+Kanpur|کانپور|26.450|80.332|
+Patna|پتنا|25.594|85.138|
+BD,as
+Dhaka|داکا|23.810|90.413|cm
+Chittagong|چیتاگونگ|22.357|91.783|
+NP,as
+Kathmandu|کاتماندو|27.717|85.324|c
+LK,as
+Colombo|کلمبو|6.927|79.861|c
+UZ,as
+Tashkent|تاشکند|41.300|69.240|c
+Samarkand|سمرقند|39.627|66.975|
+TM,as
+Ashgabat|عشق‌آباد|37.960|58.326|c
+TJ,as
+Dushanbe|دوشنبه|38.560|68.787|c
+KG,as
+Bishkek|بیشکک|42.875|74.570|c
+KZ,as
+Astana|آستانه|51.169|71.449|c
+Almaty|آلماتی|43.222|76.851|
+MN,as
+Ulaanbaatar|اولان‌باتور|47.886|106.906|c
+CN,as
+Beijing|پکن|39.904|116.407|cm
+Shanghai|شانگهای|31.230|121.474|m
+Guangzhou|گوانگژو|23.129|113.264|m
+Shenzhen|شنژن|22.543|114.058|m
+Chengdu|چنگدو|30.573|104.067|m
+Chongqing|چونگ‌کینگ|29.563|106.552|m
+Tianjin|تیانجین|39.343|117.362|m
+Wuhan|ووهان|30.593|114.305|m
+Xi'an|شی‌آن|34.341|108.940|
+Harbin|هاربین|45.803|126.535|
+Urumqi|ارومچی|43.826|87.617|
+HK,as
+Hong Kong|هنگ‌کنگ|22.320|114.169|m
+TW,as
+Taipei|تایپه|25.033|121.565|
+Kaohsiung|کائوسیونگ|22.627|120.301|
+JP,as
+Tokyo|توکیو|35.676|139.650|cm
+Osaka|اوزاکا|34.694|135.502|m
+Kyoto|کیوتو|35.012|135.768|
+Nagoya|ناگویا|35.181|136.906|
+Sapporo|ساپورو|43.062|141.354|
+Fukuoka|فوکوئوکا|33.590|130.402|
+KR,as
+Seoul|سئول|37.567|126.978|cm
+Busan|بوسان|35.180|129.076|
+Incheon|اینچئون|37.456|126.705|
+TH,as
+Bangkok|بانکوک|13.756|100.502|cm
+Chiang Mai|چیانگ مای|18.788|98.985|
+VN,as
+Hanoi|هانوی|21.028|105.834|c
+Ho Chi Minh City|هوشی‌مین|10.823|106.630|m
+MM,as
+Yangon|یانگون|16.866|96.195|
+KH,as
+Phnom Penh|پنوم‌پن|11.556|104.928|c
+LA,as
+Vientiane|وینتیان|17.976|102.633|c
+MY,as
+Kuala Lumpur|کوالالامپور|3.139|101.687|cm
+SG,as
+Singapore|سنگاپور|1.352|103.820|c
+ID,as
+Jakarta|جاکارتا|-6.209|106.846|cm
+Surabaya|سورابایا|-7.258|112.752|
+Bandung|باندونگ|-6.918|107.619|
+PH,as
+Manila|مانیل|14.600|120.984|cm
+Cebu|سبو|10.316|123.885|
+EG,af
+Cairo|قاهره|30.044|31.236|cm
+Alexandria|اسکندریه|31.200|29.919|
+LY,af
+Tripoli|طرابلس|32.887|13.191|c
+TN,af
+Tunis|تونس|36.806|10.182|c
+DZ,af
+Algiers|الجزیره|36.754|3.059|c
+MA,af
+Rabat|رباط|34.021|-6.842|c
+Casablanca|کازابلانکا|33.573|-7.590|
+SD,af
+Khartoum|خارطوم|15.501|32.560|c
+ET,af
+Addis Ababa|آدیس آبابا|9.032|38.747|c
+KE,af
+Nairobi|نایروبی|-1.292|36.822|c
+UG,af
+Kampala|کامپالا|0.348|32.583|c
+TZ,af
+Dar es Salaam|دارالسلام|-6.792|39.208|
+RW,af
+Kigali|کیگالی|-1.944|30.062|c
+NG,af
+Lagos|لاگوس|6.524|3.379|m
+Abuja|ابوجا|9.077|7.399|c
+Kano|کانو|12.002|8.592|
+GH,af
+Accra|آکرا|5.604|-0.187|c
+CI,af
+Abidjan|آبیجان|5.360|-4.008|
+SN,af
+Dakar|داکار|14.716|-17.467|c
+CD,af
+Kinshasa|کینشاسا|-4.442|15.266|cm
+AO,af
+Luanda|لوآندا|-8.839|13.289|c
+ZA,af
+Johannesburg|ژوهانسبورگ|-26.204|28.047|m
+Cape Town|کیپ‌تاون|-33.925|18.424|
+Durban|دوربان|-29.859|31.022|
+Pretoria|پرتوریا|-25.747|28.229|c
+ZW,af
+Harare|حراره|-17.825|31.033|c
+ZM,af
+Lusaka|لوزاکا|-15.388|28.323|c
+US,na
+New York|نیویورک|40.713|-74.006|m
+Washington|واشینگتن|38.907|-77.037|c
+Los Angeles|لس‌آنجلس|34.052|-118.244|m
+Chicago|شیکاگو|41.878|-87.630|
+Houston|هیوستون|29.760|-95.370|
+Phoenix|فینیکس|33.448|-112.074|
+Philadelphia|فیلادلفیا|39.953|-75.165|
+San Francisco|سان‌فرانسیسکو|37.775|-122.419|
+San Diego|سن‌دیگو|32.716|-117.161|
+Seattle|سیاتل|47.606|-122.332|
+Denver|دنور|39.739|-104.990|
+Boston|بوستون|42.360|-71.059|
+Miami|میامی|25.762|-80.192|
+Atlanta|آتلانتا|33.749|-84.388|
+Dallas|دالاس|32.777|-96.797|
+Detroit|دیترویت|42.331|-83.046|
+Las Vegas|لاس‌وگاس|36.170|-115.140|
+Salt Lake City|سالت‌لیک‌سیتی|40.761|-111.891|
+CA,na
+Ottawa|اتاوا|45.421|-75.697|c
+Toronto|تورنتو|43.653|-79.383|m
+Montreal|مونترآل|45.502|-73.567|
+Vancouver|ونکوور|49.283|-123.121|
+Calgary|کلگری|51.045|-114.072|
+MX,na
+Mexico City|مکزیکوسیتی|19.433|-99.133|cm
+Guadalajara|گوادالاخارا|20.660|-103.350|
+Monterrey|مونتری|25.686|-100.316|
+GT,na
+Guatemala City|گواتمالاسیتی|14.635|-90.507|c
+CR,na
+San Jose|سن خوزه|9.928|-84.091|c
+PA,na
+Panama City|پاناماسیتی|8.983|-79.520|c
+CU,na
+Havana|هاوانا|23.114|-82.367|c
+DO,na
+Santo Domingo|سانتو دومینگو|18.486|-69.931|c
+BR,sa
+Brasilia|برازیلیا|-15.794|-47.882|c
+Sao Paulo|سائوپائولو|-23.551|-46.633|m
+Rio de Janeiro|ریو دو ژانیرو|-22.907|-43.173|m
+Salvador|سالوادور|-12.978|-38.502|
+Manaus|مانائوس|-3.119|-60.022|
+AR,sa
+Buenos Aires|بوئنوس آیرس|-34.604|-58.382|cm
+Cordoba|کوردوبا|-31.420|-64.189|
+CL,sa
+Santiago|سانتیاگو|-33.449|-70.669|cm
+PE,sa
+Lima|لیما|-12.046|-77.043|cm
+CO,sa
+Bogota|بوگوتا|4.711|-74.072|cm
+Medellin|مدلین|6.244|-75.581|
+VE,sa
+Caracas|کاراکاس|10.481|-66.904|c
+EC,sa
+Quito|کیتو|-0.181|-78.468|c
+BO,sa
+La Paz|لاپاز|-16.490|-68.119|c
+UY,sa
+Montevideo|مونته‌ویدئو|-34.901|-56.165|c
+PY,sa
+Asuncion|آسونسیون|-25.264|-57.576|c
+AU,oc
+Canberra|کانبرا|-35.281|149.130|c
+Sydney|سیدنی|-33.869|151.209|m
+Melbourne|ملبورن|-37.814|144.963|m
+Brisbane|بریزبن|-27.470|153.025|
+Perth|پرت|-31.951|115.861|
+Adelaide|آدلاید|-34.929|138.601|
+NZ,oc
+Wellington|ولینگتون|-41.287|174.776|c
+Auckland|اوکلند|-36.849|174.763|`;
+
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const cities=[];
+for(const r of IRAN.split('\n')){const [en,fa,lat,lon,p]=r.split('|');
+  cities.push({id:'ir-'+slug(en),en,fa,lat:+lat,lon:+lon,cc:'IR',region:'me',prov:p,cap:en==='Tehran',mega:['Tehran','Mashhad'].includes(en)});}
+let cc,region;
+for(const r of WORLD.split('\n')){
+  if(/^[A-Z]{2},/.test(r)){[cc,region]=r.split(',');continue;}
+  const [en,fa,lat,lon,f]=r.split('|');
+  cities.push({id:cc.toLowerCase()+'-'+slug(en),en,fa,lat:+lat,lon:+lon,cc,region,cap:f.includes('c'),mega:f.includes('m')});
+}
+window.DATA={cities,PROVINCES};
+})();
